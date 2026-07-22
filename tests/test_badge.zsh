@@ -1,6 +1,7 @@
 #!/usr/bin/env zsh
 
 set -eu
+unsetopt bgnice
 
 script_dir=${0:A:h:h}
 script_path="$script_dir/iterm2-project-badge.zsh"
@@ -56,6 +57,26 @@ git -C "$git_dir" checkout -q --detach
 short_head=$(git -C "$git_dir" rev-parse --short HEAD)
 actual=$(cd "$git_dir" && TERM_PROGRAM=iTerm.app iterm2_project_badge)
 assert_equal "$(badge_escape 'git-project【'"$short_head"'】')" "$actual" "detached Git head"
+
+git -C "$git_dir" checkout -q feature/badge
+watch_output="$tmp_dir/watcher-output"
+(
+  cd "$git_dir"
+  TERM_PROGRAM=iTerm.app ITERM2_PROJECT_BADGE_INTERVAL=1 iterm2_project_badge_watcher "$PWD" > "$watch_output"
+) &
+watcher_pid=$!
+sleep 1
+git -C "$git_dir" checkout -qb refreshed-branch
+sleep 1
+kill "$watcher_pid" 2>/dev/null || true
+wait "$watcher_pid" 2>/dev/null || true
+grep -F "$(badge_escape 'git-project【feature/badge】')" "$watch_output" >/dev/null || failures=$((failures + 1))
+grep -F "$(badge_escape 'git-project【refreshed-branch】')" "$watch_output" >/dev/null || failures=$((failures + 1))
+if (( failures )); then
+  print -u2 -r -- 'not ok - watcher refreshes after an external branch switch'
+else
+  print -r -- 'ok - watcher refreshes after an external branch switch'
+fi
 
 space_dir="$tmp_dir/project with spaces"
 mkdir -p "$space_dir"
