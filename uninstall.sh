@@ -20,4 +20,8 @@ fi
 rm -f "$config_dir/iterm2-project-badge.zsh"
 rmdir "$config_dir" 2>/dev/null || true
 
+if [ "${TERM_PROGRAM-}" = "iTerm.app" ]; then
+  printf '\033]1337;SetBadgeFormat=\007'
+fi
+
 printf 'Removed iTerm2 Project Badge.\n'

@@ -13,7 +13,7 @@ iterm2_project_badge() {
     || branch=$(git rev-parse --short HEAD 2>/dev/null) \
     || branch=''
 
-  [[ -n $branch ]] && label+=$'\ngit: '$branch
+  [[ -n $branch ]] && label+="【$branch】"
   payload=$(print -rn -- "$label" | base64 | tr -d '\n')
   print -rn -- $'\e]1337;SetBadgeFormat='"$payload"$'\a'
 }

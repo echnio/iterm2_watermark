@@ -32,8 +32,10 @@ HOME="$test_home" ITERM2_PROJECT_BADGE_HOME="$config_home" sh "$repo_dir/install
 [ "$(marker_count)" = 1 ] || fail 'installer is idempotent'
 printf '%s\n' 'ok - installer is idempotent'
 
-HOME="$test_home" ITERM2_PROJECT_BADGE_HOME="$config_home" sh "$repo_dir/uninstall.sh"
+uninstall_output=$(TERM_PROGRAM=iTerm.app HOME="$test_home" ITERM2_PROJECT_BADGE_HOME="$config_home" sh "$repo_dir/uninstall.sh")
 [ ! -e "$config_home/iterm2-project-badge.zsh" ] || fail 'uninstaller removes installed script'
 [ "$(marker_count)" = 0 ] || fail 'uninstaller removes only its marked block'
 grep -q '^# user setting$' "$zshrc" || fail 'uninstaller preserves existing zshrc content'
+expected_clear=$(printf '\033]1337;SetBadgeFormat=\007')
+printf '%s' "$uninstall_output" | grep -F "$expected_clear" >/dev/null || fail 'uninstaller clears the current iTerm badge'
 printf '%s\n' 'ok - uninstaller removes only managed files'

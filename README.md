@@ -3,18 +3,17 @@
 在每个 iTerm2 session 内显示项目水印，帮助你在多窗口、多标签和分屏间快速确认正在操作的项目。水印使用 iTerm2 原生的 Badge，不启动常驻应用、不请求辅助功能权限。
 
 ```text
-my-project
-git: feature/login
+my-project【feature/login】
 ```
 
-项目目录名是主信息，Git 分支是第二行辅助信息。每个 session 会在显示 shell 提示符时独立刷新。
+项目目录名和 Git 分支显示在同一行；分支以全角方括号标识。每个 session 会在显示 shell 提示符时独立刷新。
 
 ## 效果与范围
 
 | 当前目录状态 | 水印内容 |
 | --- | --- |
-| Git 分支上 | `项目名` + `git: 分支名` |
-| Git detached HEAD | `项目名` + `git: 短提交号` |
+| Git 分支上 | `项目名【分支名】` |
+| Git detached HEAD | `项目名【短提交号】` |
 | 非 Git 目录或未安装 Git | `项目名` |
 
 第一版适用于本机 iTerm2 + zsh。常规 tmux 和远程 SSH 中的工作目录不会自动同步；iTerm2 的 shell integration 可改善部分远程场景。
@@ -71,7 +70,7 @@ exec zsh
 cd /path/to/a/git-project
 ```
 
-再进入普通目录，第二行应自动消失：
+再进入普通目录，方括号中的 Git 信息应自动消失：
 
 ```sh
 cd ~/Downloads
@@ -98,7 +97,9 @@ sh uninstall.sh
 exec zsh
 ```
 
-卸载只移除安装器创建的 `.zshrc` 标记区块和它复制的脚本，不会修改其他 shell 配置。
+卸载会立即清空执行命令的当前 iTerm2 session 水印，并移除安装器创建的 `.zshrc` 标记区块和它复制的脚本，不会修改其他 shell 配置。
+
+已打开的其他 session 仍保留已加载到内存中的 hook 和上一次的 Badge 内容；请在这些 session 执行 `exec zsh`，或关闭后重新打开它们，即可完全停止并清空水印。
 
 ## 开发验证
 

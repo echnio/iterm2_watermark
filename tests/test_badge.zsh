@@ -45,7 +45,7 @@ git -C "$git_dir" commit -qm initial
 git -C "$git_dir" checkout -qb feature/badge
 
 actual=$(cd "$git_dir" && TERM_PROGRAM=iTerm.app iterm2_project_badge)
-assert_equal "$(badge_escape $'git-project\ngit: feature/badge')" "$actual" "standard Git branch"
+assert_equal "$(badge_escape 'git-project【feature/badge】')" "$actual" "standard Git branch"
 
 plain_dir="$tmp_dir/plain-project"
 mkdir -p "$plain_dir"
@@ -55,7 +55,7 @@ assert_equal "$(badge_escape 'plain-project')" "$actual" "non-Git directory"
 git -C "$git_dir" checkout -q --detach
 short_head=$(git -C "$git_dir" rev-parse --short HEAD)
 actual=$(cd "$git_dir" && TERM_PROGRAM=iTerm.app iterm2_project_badge)
-assert_equal "$(badge_escape $'git-project\ngit: '"$short_head")" "$actual" "detached Git head"
+assert_equal "$(badge_escape 'git-project【'"$short_head"'】')" "$actual" "detached Git head"
 
 space_dir="$tmp_dir/project with spaces"
 mkdir -p "$space_dir"
