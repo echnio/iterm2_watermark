@@ -34,10 +34,10 @@ git --version
 
 ## 安装
 
-在本项目目录运行：
+克隆或下载本项目后，进入项目目录运行：
 
 ```sh
-cd /Users/wangxiaojun/www/iterm2_watermark
+cd iterm2_watermark
 sh install.sh
 exec zsh
 ```
@@ -93,7 +93,7 @@ exec zsh
 ## 卸载
 
 ```sh
-cd /Users/wangxiaojun/www/iterm2_watermark
+cd iterm2_watermark
 sh uninstall.sh
 exec zsh
 ```
